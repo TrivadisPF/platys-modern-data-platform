@@ -80,6 +80,7 @@ See [Upgrade to a new platform stack version](https://github.com/TrivadisPF/plat
  * `python`: optional supervisord support (`PYTHON_supervisord_enabled`) to run multiple python scripts in one container
  * `ranger`: use the official `apache/ranger`, `apache/ranger-db` and `apache/ranger-solr` images (adds Solr audit store, new property `RANGER_solr_volume_map_data`)
  * Add support for `flink` `2.3` (`FLINK_base_version: '2.3'`, Flink `2.3.0`)
+ * Support ranger in trino for access control
 
 ### Breaking Changes
 
