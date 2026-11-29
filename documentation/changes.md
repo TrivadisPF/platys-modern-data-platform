@@ -71,7 +71,8 @@ See [Upgrade to a new platform stack version](https://github.com/TrivadisPF/plat
  * Update `starrocks` to `4.1-latest`
  * Update `node-red` to `5`
  * Update `rustfs` to `1.0.7`
- * Updaet `openldap` to `2`
+ * Update `openldap` to `2`
+ * Update `keycloak` to `26.8`
  
 ### Enhancements
 
