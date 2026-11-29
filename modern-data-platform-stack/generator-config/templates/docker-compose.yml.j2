@@ -34724,6 +34724,11 @@ services:
     ports:
       - "28204:28204"
       - "28205:8443"
+    {% if OPENLDAP_enable | default(false) %}
+    depends_on:
+      openldap:
+        condition: service_started
+    {% endif -%}   {#  OPENLDAP_enable #}
     environment:
       KEYCLOAK_ADMIN: "admin"
       KEYCLOAK_ADMIN_PASSWORD: "abc123!"
@@ -34753,6 +34758,7 @@ services:
     volumes:
       {{ data_transfer_volume('/data-transfer') }}
       - ./security/keycloak/server.keystore:/opt/keycloak/conf/server.keystore:z
+      - ./security/keycloak/realm:/opt/keycloak/data/import:z
     {% if (SCHEMA_REGISTRY_enable and SCHEMA_REGISTRY_flavour | lower) == 'apicurio' | default(false) %}
       - ./security/apicurio-registry/keycloak/apicurio-realm{{"-with-users" if SCHEMA_REGISTRY_apicurio_auth_import_default_users}}.json:/opt/keycloak/data/import/apicurio-realm.json:z
     {% endif -%}
