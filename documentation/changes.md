@@ -50,7 +50,8 @@ See [Upgrade to a new platform stack version](https://github.com/TrivadisPF/plat
  * Update `ollama` to `0.32.12`
  * Update `kyuubi` to `1.12.0-all`
  * Update `hasura` to `v2.50.3-ce`
- * Update `trino` to `483`
+ * Update `trino` to `484`
+ * Update `starburst` to `483-e`
  * Update `hive-metastore` to `4.2.1`
  * Update `polaris` to `1.8.0`
  * Update `confluent` to `8.4.1`
@@ -69,6 +70,7 @@ See [Upgrade to a new platform stack version](https://github.com/TrivadisPF/plat
  * Update `ranger` to `2.9.0`
  * Update `starrocks` to `4.1-latest`
  * Update `node-red` to `5`
+ * Update `rustfs` to `1.0.7`
  
 ### Enhancements
 
