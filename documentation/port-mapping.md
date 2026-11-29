@@ -710,7 +710,7 @@ Container Port(s) | Internal Port(s)           | Service (alternatives) |
 28293 | 8080 | spring-boot-admin |
 28294 | 5000 | ckan |
 28295 | 8800 | ckan-datapusher |
-28296 | 443 | phpldapadmin |
+28296 | 8080 | phpldapadmin |
 28297 | 80 | ldap-user-manager |
 28298 | 4040 | spark-thriftserver (Spark UI) |
 28299 | 80 | baserow |

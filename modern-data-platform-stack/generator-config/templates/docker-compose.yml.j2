@@ -9966,34 +9966,29 @@ services:
 {% if OPENLDAP_enable  | default(false) %}
   #  ================================== openldap ========================================== #
   openldap:
-    image: docker.io/osixia/openldap:{{__OPENLDAP_version}}
+    image: docker.io/vegardit/openldap:{{__OPENLDAP_version}}
 
     hostname: openldap
     container_name: openldap
     labels:
       com.platys.name: "openldap"
       com.platys.description: "Open LDAP"
-      com.platys.password.envvars: "PLATYS_OPENLDAP_ADMIN_PASSWORD,PLATYS_OPENLDAP_CONFIG_PASSWORD"
+      com.platys.password.envvars: "PLATYS_OPENLDAP_ADMIN_PASSWORD"
     ports:
       - 389:389
       - 636:636
     environment:
-      LDAP_ORGANISATION: "platysplatform"
-      LDAP_DOMAIN: "platysplatform.io"
-      LDAP_BASE_DN: "dc=platysplatform,dc=io"
-      LDAP_ADMIN_PASSWORD: ${PLATYS_OPENLDAP_ADMIN_PASSWORD:-abc123!}
-      LDAP_CONFIG_PASSWORD: ${PLATYS_OPENLDAP_CONFIG_PASSWORD:-abc123!}
-      LDAP_READONLY_USER: 'true'
-      LDAP_RFC2307BIS_SCHEMA: "true"
-      LDAP_REMOVE_CONFIG_AFTER_SETUP: "true"
-      LDAP_TLS_VERIFY_CLIENT: never
-      KEEP_EXISTING_CONFIG: "false"
+      LDAP_INIT_ORG_NAME: "platysplatform"
+      LDAP_INIT_ORG_DN: "dc=platysplatform,dc=io"
+      LDAP_INIT_ROOT_USER_DN: "cn=admin,dc=platysplatform,dc=io"
+      LDAP_INIT_ROOT_USER_PW: ${PLATYS_OPENLDAP_ADMIN_PASSWORD:-abc123!}
+      LDAP_TLS_ENABLED: "false"
     {%if use_timezone | default(false) %}
       TZ: {{use_timezone}}
     {% endif -%}   {#  use_timezone #}
     volumes:
       {{ data_transfer_volume('/data-transfer') }}
-      - ./security/openldap:/container/service/slapd/assets/config/bootstrap/ldif/custom:z
+      - ./security/openldap:/opt/ldifs/custom:z
     {% if OPENLDAP_volume_map_data %}
       - ./container-volume/openldap/data:/var/lib/ldap:z
     {% endif %}
@@ -10007,13 +10002,12 @@ services:
     {%if logging_driver is defined and logging_driver and logging_driver in ('fluentd','loki','syslog','splunk') | default(false) %}
     <<: *logging
     {% endif -%}   {#  logging_driver is defined ... #}
-    command: "--copy-service --loglevel debug"
     restart: {{container_restart_policy}}
 
   {% if PHP_LDAP_ADMIN_enable  | default(false) %}
   #  ================================== php-ldap-admin ========================================== #
   php-ldap-admin:
-    image: docker.io/osixia/phpldapadmin:{{__PHP_LDAP_ADMIN_version}}
+    image: docker.io/phpldapadmin/phpldapadmin:{{__PHP_LDAP_ADMIN_version}}
 
     hostname: php-ldap-admin
     container_name: php-ldap-admin
@@ -10021,13 +10015,21 @@ services:
       com.platys.name: "php-ldap-admin"
       com.platys.description: "PHP LDAP Admin"
       com.platys.webui.title: "phpLDAPadmin UI"
-      com.platys.webui.url: "https://dataplatform:28296"
+      com.platys.webui.url: "http://dataplatform:28296"
     ports:
-      - "28296:443"
+      - "28296:8080"
     environment:
-      PHPLDAPADMIN_LDAP_HOSTS: {{PHP_LDAP_ADMIN_ldap_host}}
-      PHPLDAPADMIN_HTTPS: 'false'
+      LDAP_HOST: {{PHP_LDAP_ADMIN_ldap_host}}
+      LDAP_PORT: 389
+      LDAP_BASE_DN: "dc=platysplatform,dc=io"
+      LDAP_USERNAME: "cn=admin,dc=platysplatform,dc=io"
+      LDAP_PASSWORD: "${PLATYS_OPENLDAP_ADMIN_PASSWORD:-abc123!}"
+      LDAP_LOGIN_ATTR: "DN"
+      LDAP_LOGIN_ATTR_DESC: "Bind DN"
+      LDAP_LOGIN_OBJECTCLASS: "inetOrgPerson"
+      LDAP_ALERT_ROOTDN: "false"
     {%if use_timezone | default(false) %}
+      APP_TIMEZONE: {{use_timezone}}
       TZ: {{use_timezone}}
     {% endif -%}   {#  use_timezone #}
     volumes:
