@@ -190,6 +190,7 @@ networks:
 {% set __PARQUET_TOOLS_version = PARQUET_TOOLS_version | default('latest') -%}
 
 {% set __OPENLDAP_version = OPENLDAP_version | default('latest') -%}
+{% set __LDAP_UI_version = LDAP_UI_version | default('latest') -%}
 {% set __PHP_LDAP_ADMIN_version = PHP_LDAP_ADMIN_version | default('latest') -%}
 {% set __LDAP_USER_MANAGER_version = LDAP_USER_MANAGER_version | default('latest') -%}
 
@@ -985,6 +986,7 @@ networks:
   {% set HIVE_enable = false -%}
   {% set AVRO_TOOLS_enable = false -%}
   {% set OPENLDAP_enable = false -%}
+  {% set LDAP_UI_enable = false -%}
   {% set PHP_LDAP_ADMIN_enable = false -%}
   {% set LDAP_USER_MANAGER_enable = false -%}
   {% set RANGER_enable = false -%}
@@ -10003,6 +10005,39 @@ services:
     <<: *logging
     {% endif -%}   {#  logging_driver is defined ... #}
     restart: {{container_restart_policy}}
+
+  {% if LDAP_UI_enable  | default(false) %}
+  #  ================================== ldap-ui ========================================== #
+  ldap-ui:
+    image: docker.io/dnknth/ldap-ui:{{__LDAP_UI_version}}
+
+    hostname: ldap-ui
+    container_name: ldap-ui
+    labels:
+      com.platys.name: "ldap-ui"
+      com.platys.description: "LDAP UI"
+      com.platys.webui.title: "LDAP UI"
+      com.platys.webui.url: "http://dataplatform:28502"
+    ports:
+      - "28502:5000"
+    environment:
+      LDAP_URL: "ldap://{{LDAP_UI_ldap_host | default('openldap')}}/"
+      BASE_DN: "dc=platysplatform,dc=io"
+      USE_TLS: ""
+    {%if use_timezone | default(false) %}
+      TZ: {{use_timezone}}
+    {% endif -%}   {#  use_timezone #}
+    volumes:
+      {{ data_transfer_volume('/data-transfer') }}
+    {%if use_timezone | default(false) %}
+      - "./etc/timezone:/etc/timezone:ro"
+      - "./etc/localtime:/etc/localtime:ro"
+    {% endif -%}   {#  use_timezone #}
+    {%if logging_driver is defined and logging_driver and logging_driver in ('fluentd','loki','syslog','splunk') | default(false) %}
+    <<: *logging
+    {% endif -%}   {#  logging_driver is defined ... #}
+    restart: {{container_restart_policy}}
+  {% endif %}   {#  LDAP_UI_enable #}
 
   {% if PHP_LDAP_ADMIN_enable  | default(false) %}
   #  ================================== php-ldap-admin ========================================== #

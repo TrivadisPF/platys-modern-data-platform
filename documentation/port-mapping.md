@@ -916,6 +916,7 @@ Container Port(s) | Internal Port(s)           | Service (alternatives) |
 28499 | 8888 | klag |
 28500 | 8080 | stalwart (Admin UI / JMAP) |
 28501 | 25 | stalwart (SMTP) |
+28502 | 5000 | ldap-ui |
 28511 | 3000 | nimtable-web |
 28512 | 8182 | nimtable |
 28630 | 80 | streamlit-1 |

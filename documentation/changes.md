@@ -40,6 +40,7 @@ See [Upgrade to a new platform stack version](https://github.com/TrivadisPF/plat
  * Stalwart
  * Pocket ID
  * FUXA
+ * LDAP UI
 
 ### Version upgrades
  
