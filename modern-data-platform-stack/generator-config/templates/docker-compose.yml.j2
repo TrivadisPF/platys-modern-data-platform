@@ -27614,8 +27614,13 @@ services:
   {% if TRINO_auth_with_groups | default(false) %}
       - ./security/{{conf_dir}}/group-provider.properties:{{trino_etc_dir}}/group-provider.properties:z
   {% endif %}
-  {% if TRINO_access_control_enabled and ((TRINO_access_control_method | lower) == 'file' or (TRINO_access_control_method | lower) == 'opa') or (TRINO_access_control_method | lower) == 'ranger' | default(false) %}
+  {% if TRINO_access_control_enabled and (TRINO_access_control_method | lower) in ('file','opa','ranger') | default(false) %}
       - ./security/{{conf_dir}}/access-control-{{TRINO_access_control_method | lower}}.properties:{{trino_etc_dir}}/access-control.properties:z
+  {% endif %}
+  {% if TRINO_access_control_enabled and (TRINO_access_control_method | lower) == 'ranger' | default(false) %}
+      - ./security/{{conf_dir}}/ranger-trino-security.xml:{{trino_etc_dir}}/ranger-trino-security.xml:z
+      - ./security/{{conf_dir}}/ranger-trino-audit.xml:{{trino_etc_dir}}/ranger-trino-audit.xml:z
+      - ./security/{{conf_dir}}/ranger-policymgr-ssl.xml:{{trino_etc_dir}}/ranger-policymgr-ssl.xml:z
   {% endif %}
   {% if TRINO_resource_groups_enabled | default(false) %}
     {% if TRINO_resource_groups_type | lower == 'file'  | default(false) %}
@@ -27997,8 +28002,13 @@ services:
   {% if TRINO_auth_with_groups | default(false) %}
       - ./security/{{conf_dir}}/group-provider.properties:{{trino_etc_dir}}/group-provider.properties:z
   {% endif %}
-  {% if TRINO_access_control_enabled and ((TRINO_access_control_method | lower) == 'file' or (TRINO_access_control_method | lower) == 'opa') | default(false) %}
+  {% if TRINO_access_control_enabled and (TRINO_access_control_method | lower) in ('file','opa','ranger') | default(false) %}
       - ./security/{{conf_dir}}/access-control-{{TRINO_access_control_method | lower}}.properties:{{trino_etc_dir}}/access-control.properties:z
+  {% endif %}
+  {% if TRINO_access_control_enabled and (TRINO_access_control_method | lower) == 'ranger' | default(false) %}
+      - ./security/{{conf_dir}}/ranger-trino-security.xml:{{trino_etc_dir}}/ranger-trino-security.xml:z
+      - ./security/{{conf_dir}}/ranger-trino-audit.xml:{{trino_etc_dir}}/ranger-trino-audit.xml:z
+      - ./security/{{conf_dir}}/ranger-policymgr-ssl.xml:{{trino_etc_dir}}/ranger-policymgr-ssl.xml:z
   {% endif %}
   {% if TRINO_resource_groups_enabled | default(false) %}
     {% if TRINO_resource_groups_type | lower == 'file'  | default(false) %}
