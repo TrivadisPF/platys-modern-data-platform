@@ -27491,7 +27491,7 @@ services:
   {% endif -%}   {#  use_timezone #}
     volumes:
       {{ data_transfer_volume('/data-transfer') }}
-      - ./conf/{{conf_dir}}/{{deployment_type}}/config{{'-dp' if TRINO_starburstdata_enable_data_product is defined and TRINO_starburstdata_enable_data_product else ''}}{{'-auth' if TRINO_auth_enabled is defined and TRINO_auth_enabled else ''}}.properties:{{trino_etc_dir}}/config.properties:z
+      - ./conf/{{conf_dir}}/{{deployment_type}}/config{{'-dp' if TRINO_starburstdata_enable_data_product is defined and TRINO_starburstdata_enable_data_product else ''}}{{'-password' if TRINO_auth_enabled is defined and TRINO_auth_enabled and TRINO_auth_method == 'password' else ''}}{{'-oauth2' if TRINO_auth_enabled is defined and TRINO_auth_enabled and TRINO_auth_method == 'oauth2' else ''}}.properties:{{trino_etc_dir}}/config.properties:z
       - ./conf/{{conf_dir}}/{{deployment_type}}/node.properties:{{trino_etc_dir}}/node.properties:z
       - ./conf/{{conf_dir}}/{{deployment_type}}/log-debug.properties:{{trino_etc_dir}}/log.properties:z
 {% if MINIO_enable or RUSTFS_enable or SEAWEEDFS_enable or external['S3_enable'] | default(false) %}
@@ -34774,6 +34774,7 @@ services:
       KC_HEALTH_ENABLED: 'true'
       KC_METRICS_ENABLED: 'true'
       KC_HTTP_MANAGEMENT_SCHEME: http
+      KC_HOSTNAME: http://keycloak.platysplatform.io:28204
     {% if KEYCLOAK_features | default('') %}
       KC_FEATURES: '{{KEYCLOAK_features}}'
     {% endif %}
