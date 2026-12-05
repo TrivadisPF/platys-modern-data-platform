@@ -1,12 +1,10 @@
 #!/usr/bin/env sh
 
 if [ -f "/variables/docker-compose.override.yml" ]; then
-  if yq --version 2>&1 | grep -qi mikefarah; then
-    # Go yq (mikefarah)
-    yq eval-all 'select(fileIndex == 0) * select(fileIndex == 1)' /variables/docker-compose.yml /variables/docker-compose.override.yml > /tmp/docker-compose.yml
-  else
-    # Python yq (jq wrapper)
-    yq -y -s '.[0] * .[1]' /variables/docker-compose.yml /variables/docker-compose.override.yml > /tmp/docker-compose.yml
+  # Try Go yq (mikefarah) syntax first, then Python yq (jq wrapper); don't rely on parsing `yq --version`
+  yq eval-all 'select(fileIndex == 0) * select(fileIndex == 1)' /variables/docker-compose.yml /variables/docker-compose.override.yml > /tmp/docker-compose.yml 2>/dev/null
+  if ! grep -q '^services:' /tmp/docker-compose.yml; then
+    yq -y -s '.[0] * .[1]' /variables/docker-compose.yml /variables/docker-compose.override.yml > /tmp/docker-compose.yml 2>/dev/null
   fi
   # fall back to the plain compose file if the merge produced nothing usable
   if ! grep -q '^services:' /tmp/docker-compose.yml; then
