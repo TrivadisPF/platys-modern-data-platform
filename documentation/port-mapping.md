@@ -155,6 +155,7 @@ Container Port(s) | Internal Port(s)           | Service (alternatives) |
 5443 | 5432 | ehrbase-db |
 5444 | 5432 | xtdb |
 5445 | 5432 | odd-platform-db |
+5446 | 5432 | data-contract-manager-postgresql |
 5500 | 5500 | oracledb-ee-1 |
 5501 | 5500 | oracledb-ee-1 |
 5502 | 5500 | oracledb-ee-1 |
